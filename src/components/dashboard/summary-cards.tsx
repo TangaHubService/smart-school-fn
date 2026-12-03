@@ -17,9 +17,9 @@ export function SummaryCards({ items, isLoading }: SummaryCardsProps) {
   if (isLoading) {
     return (
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        {[1, 2, 3, 4].map((i) => (
+        {items.map((item) => (
           <div
-            key={i}
+            key={item.key}
             className="h-24 animate-pulse rounded-2xl border border-brand-100 bg-white"
           />
         ))}

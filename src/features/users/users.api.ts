@@ -35,6 +35,7 @@ export interface ListUsersResponse {
     teachers: number;
     students: number;
     parents: number;
+    learners: number;
   };
   pagination: PaginationMeta;
 }

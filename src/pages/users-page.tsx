@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useMemo, useState } from 'react';
 import {
+  BookOpen,
   CheckCircle2,
   FileSpreadsheet,
   FileText,
@@ -217,10 +218,24 @@ export function UsersPage() {
     },
     {
       key: 'students',
-      label: 'Students',
+      label: 'School Students',
       value: metrics?.students ?? 0,
       icon: GraduationCap,
       color: 'bg-green-50 text-green-600',
+    },
+    {
+      key: 'learners',
+      label: 'Learners',
+      value: metrics?.learners ?? 0,
+      icon: BookOpen,
+      color: 'bg-cyan-50 text-cyan-600',
+    },
+    {
+      key: 'parents',
+      label: 'Parents',
+      value: metrics?.parents ?? 0,
+      icon: Users,
+      color: 'bg-pink-50 text-pink-600',
     },
   ];
 

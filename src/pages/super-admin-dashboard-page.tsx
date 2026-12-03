@@ -133,7 +133,8 @@ export function SuperAdminDashboardPage() {
   const upcomingExams = data.upcomingExams ?? [];
 
   const roles = [
-    { label: 'Students', value: data.userOverview?.students ?? 0 },
+    { label: 'School Students', value: data.userOverview?.students ?? 0 },
+    { label: 'Learners', value: data.userOverview?.learners ?? 0 },
     { label: 'Teachers', value: data.userOverview?.teachers ?? 0 },
     { label: 'Parents', value: data.userOverview?.parents ?? 0 },
     { label: 'Administrators', value: data.userOverview?.administrators ?? 0 },
@@ -248,14 +249,14 @@ export function SuperAdminDashboardPage() {
             to: '/users',
           },
           {
-            label: 'Students',
+            label: 'School Students',
             value: (data.userOverview?.students ?? 0).toLocaleString(),
-            hint: 'Enrolled students',
+            hint: 'Accounts with the STUDENT role',
           },
           {
             label: 'Teachers',
             value: (data.userOverview?.teachers ?? 0).toLocaleString(),
-            hint: 'Active teachers',
+            hint: 'Accounts with the TEACHER role',
           },
           {
             label: 'Classes',
