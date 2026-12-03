@@ -237,6 +237,13 @@ export function UsersPage() {
       icon: Users,
       color: 'bg-pink-50 text-pink-600',
     },
+    {
+      key: 'others',
+      label: 'Other accounts',
+      value: metrics?.others ?? 0,
+      icon: Users,
+      color: 'bg-slate-100 text-slate-600',
+    },
   ];
 
   const columns: DataTableColumn<UserListItem>[] = useMemo(

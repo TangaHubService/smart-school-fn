@@ -377,10 +377,11 @@ export function TenantsPage() {
     },
   });
 
-  const tenants = useMemo(
-    () => ((tenantsQuery.data as TenantListItem[]) ?? []) as TenantListItem[],
+  const tenants = useMemo<TenantListItem[]>(
+    () => tenantsQuery.data?.items ?? [],
     [tenantsQuery.data]
   );
+  const userSummary = tenantsQuery.data?.summary;
 
   useEffect(() => {
     if (!isCreateModalOpen) {
@@ -468,24 +469,44 @@ export function TenantsPage() {
       }
     >
       {/* Start summary card */}
-      <div className="mb-4 grid gap-3 sm:grid-cols-4">
+      <div className="mb-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {tenantsQuery.data ? (
           <>
             <div className="rounded-xl border border-slate-100 bg-white px-4 py-3 shadow-sm">
               <p className="text-xs font-medium text-slate-500">Total Schools</p>
-              <p className="text-xl font-bold tabular-nums text-slate-900">{tenantsQuery.data.length}</p>
+              <p className="text-xl font-bold tabular-nums text-slate-900">{tenants.length}</p>
             </div>
             <div className="rounded-xl border border-slate-100 bg-white px-4 py-3 shadow-sm">
               <p className="text-xs font-medium text-slate-500">Active</p>
-              <p className="text-xl font-bold tabular-nums text-emerald-600">{tenantsQuery.data.filter((t) => t.isActive).length}</p>
+              <p className="text-xl font-bold tabular-nums text-emerald-600">{tenants.filter((t) => t.isActive).length}</p>
             </div>
             <div className="rounded-xl border border-slate-100 bg-white px-4 py-3 shadow-sm">
               <p className="text-xs font-medium text-slate-500">Inactive</p>
-              <p className="text-xl font-bold tabular-nums text-amber-600">{tenantsQuery.data.filter((t) => !t.isActive).length}</p>
+              <p className="text-xl font-bold tabular-nums text-amber-600">{tenants.filter((t) => !t.isActive).length}</p>
             </div>
             <div className="rounded-xl border border-slate-100 bg-white px-4 py-3 shadow-sm">
               <p className="text-xs font-medium text-slate-500">Academy Catalog</p>
-              <p className="text-xl font-bold tabular-nums text-brand-600">{tenantsQuery.data.filter((t) => t.isAcademyCatalog).length}</p>
+              <p className="text-xl font-bold tabular-nums text-brand-600">{tenants.filter((t) => t.isAcademyCatalog).length}</p>
+            </div>
+            <div className="rounded-xl border border-slate-100 bg-white px-4 py-3 shadow-sm">
+              <p className="text-xs font-medium text-slate-500">Total Users</p>
+              <p className="text-xl font-bold tabular-nums text-slate-900">
+                {(userSummary?.totalUsers ?? 0).toLocaleString()}
+              </p>
+            </div>
+            <div className="rounded-xl border border-slate-100 bg-white px-4 py-3 shadow-sm">
+              <p className="text-xs font-medium text-slate-500">Users in Schools</p>
+              <p className="text-xl font-bold tabular-nums text-brand-600">
+                {(userSummary?.schoolUsers ?? 0).toLocaleString()}
+              </p>
+              <p className="text-[11px] leading-4 text-slate-500">Across all schools</p>
+            </div>
+            <div className="rounded-xl border border-slate-100 bg-white px-4 py-3 shadow-sm">
+              <p className="text-xs font-medium text-slate-500">Platform Accounts</p>
+              <p className="text-xl font-bold tabular-nums text-purple-600">
+                {(userSummary?.platformUsers ?? 0).toLocaleString()}
+              </p>
+              <p className="text-[11px] leading-4 text-slate-500">Not attached to a school</p>
             </div>
           </>
         ) : null}

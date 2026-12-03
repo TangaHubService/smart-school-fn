@@ -138,6 +138,7 @@ export function SuperAdminDashboardPage() {
     { label: 'Teachers', value: data.userOverview?.teachers ?? 0 },
     { label: 'Parents', value: data.userOverview?.parents ?? 0 },
     { label: 'Administrators', value: data.userOverview?.administrators ?? 0 },
+    { label: 'Other accounts', value: data.userOverview?.otherUsers ?? 0 },
   ];
   const largestRole = Math.max(...roles.map((role) => role.value), 1);
 
@@ -238,7 +239,7 @@ export function SuperAdminDashboardPage() {
         items={[
           {
             label: 'Schools',
-            value: (data.metrics.activeSchools ?? 0).toLocaleString(),
+            value: (data.userOverview?.schools ?? 0).toLocaleString(),
             hint: 'Registered on the platform',
             to: '/super-admin/schools',
           },

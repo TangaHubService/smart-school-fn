@@ -137,13 +137,28 @@ export function SchoolAdminDashboardPage() {
       }),
   });
 
-  const courseOptions = useMemo(() => {
+  const courseItems = useMemo(() => {
     const response = coursesQuery.data as
-      | { items?: Array<{ id: string | number; title: string }> }
+      | {
+          items?: Array<{
+            id: string | number;
+            title: string;
+            classRoom?: { id: string } | null;
+          }>;
+        }
       | undefined;
-    const items = Array.isArray(response?.items) ? response.items : [];
-    return items.map((course) => ({ id: String(course.id), title: String(course.title) }));
+    return Array.isArray(response?.items) ? response.items : [];
   }, [coursesQuery.data]);
+
+  const courseOptions = useMemo(
+    () => courseItems.map((course) => ({ id: String(course.id), title: String(course.title) })),
+    [courseItems]
+  );
+  const selectedCourseClassId = courseItems.find(
+    (course) => String(course.id) === courseFilter
+  )?.classRoom?.id;
+  const studentClassId =
+    classFilter !== 'all' ? classFilter : selectedCourseClassId;
 
   useEffect(() => {
     setCourseFilter('all');
@@ -218,12 +233,16 @@ export function SchoolAdminDashboardPage() {
   const canReadStudents = hasPermission(auth.me, 'students.read');
 
   const studentsQuery = useQuery({
-    queryKey: ['students', 'school-dashboard', selectedAcademicYearId, classFilter],
-    enabled: Boolean(auth.accessToken && canReadStudents),
+    queryKey: ['students', 'school-dashboard', selectedAcademicYearId, studentClassId],
+    enabled: Boolean(
+      auth.accessToken &&
+        canReadStudents &&
+        (courseFilter === 'all' || !coursesQuery.isPending)
+    ),
     queryFn: () =>
       listStudentsApi(auth.accessToken!, {
         academicYearId: selectedAcademicYearId || undefined,
-        classId: classFilter !== 'all' ? classFilter : undefined,
+        classId: studentClassId,
         page: 1,
         pageSize: 8,
       }),

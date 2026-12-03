@@ -53,6 +53,17 @@ export interface TenantListItem {
   } | null;
 }
 
+export interface TenantListSummary {
+  schoolUsers: number;
+  platformUsers: number;
+  totalUsers: number;
+}
+
+export interface TenantListResponse {
+  items: TenantListItem[];
+  summary: TenantListSummary;
+}
+
 export interface SchoolDetail {
   id: string;
   code: string;
@@ -253,10 +264,13 @@ export function listTenantsApi(
     if (params?.[key]?.trim()) query.set(key, params[key]!.trim());
   }
 
-  return apiRequest<TenantListItem[]>(`/tenants${query.toString() ? `?${query.toString()}` : ''}`, {
-    method: 'GET',
-    accessToken,
-  });
+  return apiRequest<TenantListResponse>(
+    `/tenants${query.toString() ? `?${query.toString()}` : ''}`,
+    {
+      method: 'GET',
+      accessToken,
+    }
+  );
 }
 
 export function setupSchoolApi(accessToken: string, payload: CompleteSetupPayload) {

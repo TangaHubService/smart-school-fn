@@ -19,6 +19,7 @@ export interface SuperAdminDashboardData {
     students: number;
     learners: number;
     parents: number;
+    otherUsers: number;
     classes: number;
     subjects: number;
     activeAccounts: number;
