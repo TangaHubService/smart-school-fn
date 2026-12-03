@@ -67,67 +67,80 @@ const editSchoolSchema = z.object({
 type CreateSchoolValues = z.infer<typeof createSchoolSchema>;
 type InviteAdminValues = z.infer<typeof inviteAdminSchema>;
 
-const tenantColumns: DataTableColumn<TenantListItem>[] = [
-  {
-    key: 'code',
-    header: 'Code',
-    mobile: 'secondary',
-    render: (tenant) => (
-      <span className="font-mono text-xs text-slate-700">{tenant.code}</span>
-    ),
-  },
-  {
-    key: 'name',
-    header: 'School',
-    mobile: 'primary',
-    render: (tenant) => (
-      <span className="min-w-0">
-        <span className="block whitespace-nowrap font-semibold text-slate-900">
-          {tenant.school?.displayName ?? tenant.name}
+function createTenantColumns(
+  onViewUsers: (tenant: TenantListItem) => void
+): DataTableColumn<TenantListItem>[] {
+  return [
+    {
+      key: 'code',
+      header: 'Code',
+      mobile: 'secondary',
+      render: (tenant) => <span className="font-mono text-xs text-slate-700">{tenant.code}</span>,
+    },
+    {
+      key: 'name',
+      header: 'School',
+      mobile: 'primary',
+      render: (tenant) => (
+        <span className="min-w-0">
+          <span className="block whitespace-nowrap font-semibold text-slate-900">
+            {tenant.school?.displayName ?? tenant.name}
+          </span>
+          <span className="block whitespace-nowrap text-xs text-slate-500">{tenant.name}</span>
         </span>
-        <span className="block whitespace-nowrap text-xs text-slate-500">{tenant.name}</span>
-      </span>
-    ),
-  },
-  {
-    key: 'domain',
-    header: 'Domain',
-    render: (tenant) => <span className="text-slate-700">{tenant.domain ?? '—'}</span>,
-  },
-  {
-    key: 'isAcademyCatalog',
-    header: 'Academy',
-    align: 'center',
-    render: (tenant) =>
-      tenant.isAcademyCatalog ? (
-        <Badge tone="purple">Catalog</Badge>
-      ) : (
-        <span className="text-xs text-slate-400">—</span>
       ),
-  },
-  {
-    key: 'setup',
-    header: 'Setup',
-    render: (tenant) => (
-      <Badge tone={tenant.school?.setupCompletedAt ? 'success' : 'warning'}>
-        {tenant.school?.setupCompletedAt ? 'Completed' : 'Action required'}
-      </Badge>
-    ),
-  },
-  {
-    key: 'activeUsers',
-    header: 'Users',
-    align: 'center',
-    render: (tenant) => <span className="tabular-nums text-slate-700">{tenant.activeUsers}</span>,
-  },
-  {
-    key: 'createdAt',
-    header: 'Created',
-    render: (tenant) => (
-      <span className="text-slate-700">{tenant.createdAt.slice(0, 10)}</span>
-    ),
-  },
-];
+    },
+    {
+      key: 'domain',
+      header: 'Domain',
+      render: (tenant) => <span className="text-slate-700">{tenant.domain ?? '—'}</span>,
+    },
+    {
+      key: 'isAcademyCatalog',
+      header: 'Academy',
+      align: 'center',
+      render: (tenant) =>
+        tenant.isAcademyCatalog ? (
+          <Badge tone="purple">Catalog</Badge>
+        ) : (
+          <span className="text-xs text-slate-400">—</span>
+        ),
+    },
+    {
+      key: 'setup',
+      header: 'Setup',
+      render: (tenant) => (
+        <Badge tone={tenant.school?.setupCompletedAt ? 'success' : 'warning'}>
+          {tenant.school?.setupCompletedAt ? 'Completed' : 'Action required'}
+        </Badge>
+      ),
+    },
+    {
+      key: 'activeUsers',
+      header: 'Users',
+      align: 'center',
+      render: (tenant) => (
+        <button
+          type="button"
+          aria-label={`View ${tenant.activeUsers} users for ${tenant.school?.displayName ?? tenant.name}`}
+          title="View all users"
+          onClick={(event) => {
+            event.stopPropagation();
+            onViewUsers(tenant);
+          }}
+          className="tabular-nums font-medium text-brand-700 underline decoration-brand-300 underline-offset-2 hover:text-brand-900"
+        >
+          {tenant.activeUsers}
+        </button>
+      ),
+    },
+    {
+      key: 'createdAt',
+      header: 'Created',
+      render: (tenant) => <span className="text-slate-700">{tenant.createdAt.slice(0, 10)}</span>,
+    },
+  ];
+}
 type EditSchoolValues = z.infer<typeof editSchoolSchema>;
 
 interface CreatedSchoolState {
@@ -222,6 +235,15 @@ export function TenantsPage() {
     queryFn: () => getTenantDetailApi(auth.accessToken!, activeDetailSchoolId!),
     enabled: Boolean(activeDetailSchoolId),
   });
+
+  const tenantColumns = useMemo(
+    () =>
+      createTenantColumns((tenant) => {
+        setEditSchoolId(null);
+        setViewSchoolId(tenant.id);
+      }),
+    []
+  );
 
   const createSchoolMutation = useMutation({
     mutationFn: (values: CreateSchoolValues) =>
@@ -880,7 +902,7 @@ function SchoolDetailView({ detail }: { detail: SchoolDetail }) {
 
       <div className="rounded-lg border border-brand-100 bg-white">
         <div className="border-b border-brand-100 px-4 py-3">
-          <h4 className="text-sm font-bold text-slate-900">Users</h4>
+          <h4 className="text-sm font-bold text-slate-900">Users ({detail.users.length})</h4>
         </div>
         <div className="px-4 py-3">
           {detail.users.length ? (
