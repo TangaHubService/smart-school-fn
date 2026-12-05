@@ -194,6 +194,17 @@ export function UsersPage() {
     }
   };
 
+  const categorizedUsers =
+    (metrics?.superAdmins ?? 0) +
+    (metrics?.schoolAdmins ?? 0) +
+    (metrics?.teachers ?? 0) +
+    (metrics?.students ?? 0) +
+    (metrics?.learners ?? 0) +
+    (metrics?.parents ?? 0);
+  // Fallback keeps the cards adding up even if the API has not been redeployed yet.
+  const otherAccounts =
+    metrics?.others ?? Math.max(0, (metrics?.total ?? 0) - categorizedUsers);
+
   const summaryItems: SummaryCardItem[] = [
     {
       key: 'total',
@@ -240,7 +251,7 @@ export function UsersPage() {
     {
       key: 'others',
       label: 'Other accounts',
-      value: metrics?.others ?? 0,
+      value: otherAccounts,
       icon: Users,
       color: 'bg-slate-100 text-slate-600',
     },

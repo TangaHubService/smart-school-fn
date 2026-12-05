@@ -16,7 +16,10 @@ export interface SuperAdminDashboardData {
     administrators: number;
     schools: number;
     teachers: number;
+    /** Login accounts that hold the STUDENT role. */
     students: number;
+    /** Non-deleted Student records — matches the school dashboard totals. */
+    studentRecords?: number;
     learners: number;
     parents: number;
     otherUsers: number;

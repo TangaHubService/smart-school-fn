@@ -24,6 +24,7 @@ import {
   createTenantApi,
   deleteTenantApi,
   getTenantDetailApi,
+  getTenantUserSummaryApi,
   inviteTenantAdminApi,
   listTenantsApi,
   SchoolDetail,
@@ -225,6 +226,11 @@ export function TenantsPage() {
       }),
   });
 
+  const userSummaryQuery = useQuery({
+    queryKey: ['super-admin-tenant-user-summary'],
+    queryFn: () => getTenantUserSummaryApi(auth.accessToken!),
+  });
+
   const hasSchoolFilters =
     Boolean(search.trim()) || Object.keys(locationFilter).length > 0 || Boolean(villageFilter.trim());
 
@@ -378,10 +384,10 @@ export function TenantsPage() {
   });
 
   const tenants = useMemo<TenantListItem[]>(
-    () => tenantsQuery.data?.items ?? [],
+    () => tenantsQuery.data ?? [],
     [tenantsQuery.data]
   );
-  const userSummary = tenantsQuery.data?.summary;
+  const userSummary = userSummaryQuery.data;
 
   useEffect(() => {
     if (!isCreateModalOpen) {
@@ -488,26 +494,30 @@ export function TenantsPage() {
               <p className="text-xs font-medium text-slate-500">Academy Catalog</p>
               <p className="text-xl font-bold tabular-nums text-brand-600">{tenants.filter((t) => t.isAcademyCatalog).length}</p>
             </div>
-            <div className="rounded-xl border border-slate-100 bg-white px-4 py-3 shadow-sm">
-              <p className="text-xs font-medium text-slate-500">Total Users</p>
-              <p className="text-xl font-bold tabular-nums text-slate-900">
-                {(userSummary?.totalUsers ?? 0).toLocaleString()}
-              </p>
-            </div>
-            <div className="rounded-xl border border-slate-100 bg-white px-4 py-3 shadow-sm">
-              <p className="text-xs font-medium text-slate-500">Users in Schools</p>
-              <p className="text-xl font-bold tabular-nums text-brand-600">
-                {(userSummary?.schoolUsers ?? 0).toLocaleString()}
-              </p>
-              <p className="text-[11px] leading-4 text-slate-500">Across all schools</p>
-            </div>
-            <div className="rounded-xl border border-slate-100 bg-white px-4 py-3 shadow-sm">
-              <p className="text-xs font-medium text-slate-500">Platform Accounts</p>
-              <p className="text-xl font-bold tabular-nums text-purple-600">
-                {(userSummary?.platformUsers ?? 0).toLocaleString()}
-              </p>
-              <p className="text-[11px] leading-4 text-slate-500">Not attached to a school</p>
-            </div>
+            {userSummary ? (
+              <>
+                <div className="rounded-xl border border-slate-100 bg-white px-4 py-3 shadow-sm">
+                  <p className="text-xs font-medium text-slate-500">Total Users</p>
+                  <p className="text-xl font-bold tabular-nums text-slate-900">
+                    {userSummary.totalUsers.toLocaleString()}
+                  </p>
+                </div>
+                <div className="rounded-xl border border-slate-100 bg-white px-4 py-3 shadow-sm">
+                  <p className="text-xs font-medium text-slate-500">Users in Schools</p>
+                  <p className="text-xl font-bold tabular-nums text-brand-600">
+                    {userSummary.schoolUsers.toLocaleString()}
+                  </p>
+                  <p className="text-[11px] leading-4 text-slate-500">Across all schools</p>
+                </div>
+                <div className="rounded-xl border border-slate-100 bg-white px-4 py-3 shadow-sm">
+                  <p className="text-xs font-medium text-slate-500">Platform Accounts</p>
+                  <p className="text-xl font-bold tabular-nums text-purple-600">
+                    {userSummary.platformUsers.toLocaleString()}
+                  </p>
+                  <p className="text-[11px] leading-4 text-slate-500">Not attached to a school</p>
+                </div>
+              </>
+            ) : null}
           </>
         ) : null}
       </div>

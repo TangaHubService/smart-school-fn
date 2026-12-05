@@ -59,11 +59,6 @@ export interface TenantListSummary {
   totalUsers: number;
 }
 
-export interface TenantListResponse {
-  items: TenantListItem[];
-  summary: TenantListSummary;
-}
-
 export interface SchoolDetail {
   id: string;
   code: string;
@@ -264,13 +259,17 @@ export function listTenantsApi(
     if (params?.[key]?.trim()) query.set(key, params[key]!.trim());
   }
 
-  return apiRequest<TenantListResponse>(
-    `/tenants${query.toString() ? `?${query.toString()}` : ''}`,
-    {
-      method: 'GET',
-      accessToken,
-    }
-  );
+  return apiRequest<TenantListItem[]>(`/tenants${query.toString() ? `?${query.toString()}` : ''}`, {
+    method: 'GET',
+    accessToken,
+  });
+}
+
+export function getTenantUserSummaryApi(accessToken: string) {
+  return apiRequest<TenantListSummary>('/tenants/user-summary', {
+    method: 'GET',
+    accessToken,
+  });
 }
 
 export function setupSchoolApi(accessToken: string, payload: CompleteSetupPayload) {

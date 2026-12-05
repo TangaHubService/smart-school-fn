@@ -132,13 +132,28 @@ export function SuperAdminDashboardPage() {
   const schools = filtersQuery.data?.schools ?? [];
   const upcomingExams = data.upcomingExams ?? [];
 
+  const roleCounts = {
+    students: data.userOverview?.students ?? 0,
+    learners: data.userOverview?.learners ?? 0,
+    teachers: data.userOverview?.teachers ?? 0,
+    parents: data.userOverview?.parents ?? 0,
+    administrators: data.userOverview?.administrators ?? 0,
+  };
+  const categorizedUsers = Object.values(roleCounts).reduce((sum, value) => sum + value, 0);
+  // Fallback keeps the breakdown adding up even if the API has not been redeployed yet.
+  const otherUsers =
+    data.userOverview?.otherUsers ?? Math.max(0, (data.metrics.totalUsers ?? 0) - categorizedUsers);
+  // The headline student KPI uses Student records (same source as each school's
+  // dashboard); the People breakdown keeps using login accounts so it reconciles
+  // with the Users total.
+  const studentRecords = data.userOverview?.studentRecords ?? data.userOverview?.students ?? 0;
   const roles = [
-    { label: 'School Students', value: data.userOverview?.students ?? 0 },
-    { label: 'Learners', value: data.userOverview?.learners ?? 0 },
-    { label: 'Teachers', value: data.userOverview?.teachers ?? 0 },
-    { label: 'Parents', value: data.userOverview?.parents ?? 0 },
-    { label: 'Administrators', value: data.userOverview?.administrators ?? 0 },
-    { label: 'Other accounts', value: data.userOverview?.otherUsers ?? 0 },
+    { label: 'Student accounts', value: roleCounts.students },
+    { label: 'Learners', value: roleCounts.learners },
+    { label: 'Teachers', value: roleCounts.teachers },
+    { label: 'Parents', value: roleCounts.parents },
+    { label: 'Administrators', value: roleCounts.administrators },
+    { label: 'Other accounts', value: otherUsers },
   ];
   const largestRole = Math.max(...roles.map((role) => role.value), 1);
 
@@ -251,8 +266,8 @@ export function SuperAdminDashboardPage() {
           },
           {
             label: 'School Students',
-            value: (data.userOverview?.students ?? 0).toLocaleString(),
-            hint: 'Accounts with the STUDENT role',
+            value: studentRecords.toLocaleString(),
+            hint: 'Student records across schools',
           },
           {
             label: 'Teachers',

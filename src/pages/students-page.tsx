@@ -11,6 +11,7 @@ import { DrawerForm } from '../components/drawer-form';
 import { SectionCard } from '../components/section-card';
 import { StateView } from '../components/state-view';
 import { useToast } from '../components/toast';
+import { useAcademicYear } from '../contexts/academic-year-context';
 import { Avatar } from '../components/ui/avatar';
 import { Badge, StatusBadge } from '../components/ui/badge';
 import {
@@ -261,12 +262,20 @@ export function StudentsPage() {
   const tableFeaturesRef = useMemo(() => tableFeatures, []);
   const { showToast } = useToast();
   const queryClient = useQueryClient();
+  const { academicYearId: globalAcademicYearId } = useAcademicYear();
 
   const [search, setSearch] = useState('');
   const [classFilter, setClassFilter] = useState('');
-  const [yearFilter, setYearFilter] = useState('');
+  const [yearFilter, setYearFilter] = useState(globalAcademicYearId ?? '');
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(20);
+
+  // Keep the roster in step with the global academic year so the list total
+  // matches the dashboard's "Students" card (which is scoped to that year).
+  useEffect(() => {
+    setYearFilter(globalAcademicYearId ?? '');
+    setPage(1);
+  }, [globalAcademicYearId]);
 
   const [isStudentModalOpen, setIsStudentModalOpen] = useState(false);
   const [editingStudent, setEditingStudent] = useState<any | null>(null);
