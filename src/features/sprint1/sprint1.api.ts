@@ -42,7 +42,16 @@ export interface TenantListItem {
   isActive: boolean;
   isAcademyCatalog?: boolean;
   createdAt: string;
+  /** Total attached users, any status, including soft-deleted. */
   activeUsers: number;
+  /** Same as `activeUsers`; explicit alias. */
+  totalUsers?: number;
+  /** Non-deleted users with status = ACTIVE. */
+  activeAccounts?: number;
+  /** Non-deleted users with status != ACTIVE. */
+  inactiveAccounts?: number;
+  /** Users attached to the school that are soft-deleted. */
+  deletedUsers?: number;
   school: {
     id: string;
     displayName: string;
